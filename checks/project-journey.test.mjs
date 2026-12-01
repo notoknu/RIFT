@@ -1,0 +1,12 @@
+import {creatorError} from '../src/creator-error.js';
+import test from 'node:test';import assert from 'node:assert/strict';
+import {journeyGate,JOURNEY_STEPS,projectRecordSummary} from '../src/project-journey.js';
+import {normalizeLaunchDraft} from '../src/launch-draft.js';
+const config={name:'Test',symbol:'TST',supply:10,walletLimit:2,txLimit:1,price:'0',royalty:0,content:''};
+test('journey is ordered and navigation does not assert deployment',()=>{assert.deepEqual(JOURNEY_STEPS.map(s=>s.id),['home','art','details','review','operate']);assert.equal(journeyGate('review',{mode:0,config}), '');assert.equal(projectRecordSummary(null),null)});
+test('review blocks invalid identity and economics',()=>{for(const patch of [{name:''},{symbol:''},{supply:0},{walletLimit:11},{txLimit:3},{price:'-1'},{royalty:11}])assert.ok(journeyGate('review',{mode:0,config:{...config,...patch}}))});
+test('SVG and IPFS prerequisites gate preparation without claiming remote acceptance',()=>{assert.ok(journeyGate('details',{mode:1,config,svg:''}));assert.ok(journeyGate('review',{mode:2,config}));assert.ok(journeyGate('review',{mode:2,config:{...config,content:'https://example.com/'}}));assert.equal(journeyGate('review',{mode:2,config:{...config,content:'ipfs://example/'}}),'');assert.equal(journeyGate('review',{mode:1,config,svg:'<svg/>'}),'')});
+test('deployment summary accepts only chain-scoped hash/address references',()=>{const record={chainId:25,address:'0x'+'a'.repeat(40),transactionHash:'0x'+'b'.repeat(64),config:{name:'Old draft'},secret:'never-export'};assert.equal(projectRecordSummary({...record,chainId:1}),null);assert.equal(projectRecordSummary({...record,transactionHash:'not-a-hash'}),null);const summary=projectRecordSummary(record);assert.ok(summary.status.includes('recheck'));assert.ok(!JSON.stringify(summary).includes('never-export'))});
+test('incompatible project documents rejected before resume',()=>{for(const doc of [null,{}, {mode:9,config}, {mode:0,config:{...config,privateKey:'secret'}}])assert.throws(()=>normalizeLaunchDraft(doc));assert.equal(normalizeLaunchDraft({mode:0,config}).config.name,'Test')});
+
+test('wallet and service recovery guidance never suggests blind rebroadcast',()=>{assert.match(creatorError({code:4001}),/cancelled/);assert.match(creatorError(Error('wrong network')),/Cronos/);assert.match(creatorError(Error('insufficient funds')),/gas/);assert.match(creatorError(Error('timed out')),/already have been submitted/);assert.match(creatorError(Error('Contract artifact unavailable')),/local draft/)});

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "Local real Worker/D1 emulator; not a deployed Cloudflare account",
+  "checks": [
+    "Creator preflight exact-origin/no cookie credentials",
+    "Reject hostile origin",
+    "Wallet-signature bearer sign-in",
+    "D1 draft persistence within test database",
+    "Logout revocation",
+    "Profile header preflight",
+    "Profile-bound project and inbox responses",
+    "Wrong-profile mutation rejected before D1 writes",
+    "Core profile/export account marker",
+    "Wrong-profile workspace deletion and session revocation rejected"
+  ],
+  "mainnetTransactions": 0
+}

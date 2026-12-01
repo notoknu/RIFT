@@ -1,0 +1,10 @@
+import{ledgerAddress,ledgerBlock,ledgerHash}from'./transfer-ledger.js';
+const raw=v=>{if(typeof v!=='string'||!/^\d{1,78}$/.test(v)||BigInt(v)>=(1n<<256n))throw Error('Invalid reconciliation balance');return BigInt(v)};
+// This is range reconciliation only. Never use it as automatic wallet completeness or basis admission.
+export function reconcileTransferRange({token,wallet,fromBlock,toBlock,headHash,events,storedEvents,openingBalanceRaw,closingBalanceRaw}){
+ ledgerAddress(token);ledgerAddress(wallet);ledgerBlock(fromBlock);ledgerBlock(toBlock);ledgerHash(headHash);
+ if(fromBlock<1||toBlock<fromBlock||!Array.isArray(events)||events.length>1000||!Number.isSafeInteger(storedEvents)||storedEvents!==events.length)throw Error('Entire supported scanned range must be loaded before reconciliation');
+ let delta=0n;const seen=new Set();for(const e of events){ledgerBlock(e.block);ledgerBlock(e.logIndex);ledgerHash(e.blockHash);ledgerHash(e.transactionHash);if(e.block<fromBlock||e.block>toBlock||e.block===toBlock&&e.blockHash!==headHash||!/^0x[\da-f]{40}$/.test(e.from)||!/^0x[\da-f]{40}$/.test(e.to))throw Error('Transfer reconciliation identity/range mismatch');const key=e.block+':'+e.logIndex;if(seen.has(key))throw Error('Duplicate reconciliation event');seen.add(key);const amount=raw(e.amountRaw);if(e.to===wallet)delta+=amount;if(e.from===wallet)delta-=amount}
+ const opening=raw(openingBalanceRaw),closing=raw(closingBalanceRaw),observed=closing-opening,difference=observed-delta;
+ return{schema:1,chainId:25,token,wallet,fromBlock,toBlock,headHash,status:difference===0n?'range-delta-matches':'range-delta-mismatch',openingBalanceRaw:opening.toString(),closingBalanceRaw:closing.toString(),transferDeltaRaw:delta.toString(),balanceDeltaRaw:observed.toString(),differenceRaw:difference.toString(),completeWalletHistory:false,costBasisStatus:'unknown',pnl:null,notice:'Balance-delta comparison for this scanned range and RPC-reported anchors only. Matching deltas do not prove every event or opening basis; rebasing/nonstandard tokens may mismatch. No native cashflows, gas or cross-venue basis are inferred.'};
+}

@@ -1,0 +1,31 @@
+import{transferCheckpoint}from'../shared/transfer-observation.js';
+import{subscribeTransferObservation}from'./transfer-observation-client.js';
+import TransferIngestionStatus from './TransferIngestionStatus.jsx';
+import TransferReconciliation from './TransferReconciliation.jsx';
+import React,{useEffect,useRef,useState}from'react';
+import{productRequest}from'./product-client.js';
+import{ledgerHash,ledgerBlock}from'../shared/transfer-ledger.js';
+function validate(j,address){
+ if(j?.schema!==1||j.chainId!==25||j.address!==address||!Array.isArray(j.events)||j.events.length>200||!Number.isSafeInteger(j.storedEvents)||j.storedEvents<0||j.coverage?.completeWalletHistory!==false)throw Error('Invalid Transfer archive response');
+ if(j.status!==null&&(!Number.isSafeInteger(j.status?.revision)||j.status.revision<0))throw Error('Invalid Transfer revision');
+ if(j.nextCursor!==null&&!/^\d+:\d+$/.test(j.nextCursor||''))throw Error('Invalid Transfer cursor');
+ for(const t of j.events){ledgerHash(t.blockHash);ledgerHash(t.transactionHash);ledgerBlock(t.block);ledgerBlock(t.logIndex);if(!/^0x[\da-f]{40}$/.test(t.from)||!/^0x[\da-f]{40}$/.test(t.to)||!/^\d{1,78}$/.test(t.amountRaw||''))throw Error('Invalid Transfer row')}
+ return j;
+}
+export default function TransferArchive({address,wallet}){
+ const[data,Data]=useState(null),[rows,Rows]=useState([]),[busy,Busy]=useState(false),[error,ErrorText]=useState('');
+ const generation=useRef(0),flight=useRef(null);
+ const[watching,Watching]=useState(false),[updates,Updates]=useState(null);
+ useEffect(()=>{Watching(false);Updates(null)},[address]);
+ useEffect(()=>{if(!watching)return;try{return subscribeTransferObservation(address,Updates)}catch(e){Updates({value:null,error:e.message,paused:false})}},[address,watching]);
+ const outdated=!!(data&&updates?.value&&updates.value.checkpoint!==transferCheckpoint(address,data.status));
+
+ useEffect(()=>{generation.current++;flight.current?.abort();flight.current=null;Data(null);Rows([]);Busy(false);ErrorText('');return()=>{generation.current++;flight.current?.abort();flight.current=null}},[address]);
+ async function load(older=false){
+  if(flight.current)return;const controller=new AbortController(),epoch=generation.current;flight.current=controller;Busy(true);ErrorText('');
+  try{const query=older?'?before='+encodeURIComponent(data.nextCursor)+'&revision='+data.status.revision:'';const j=validate(await productRequest('transfer-archive/'+address+query,{signal:controller.signal}),address);if(epoch!==generation.current)return;const next=older?[...rows,...j.events]:j.events;const ids=new Set(next.map(t=>`${t.block}:${t.logIndex}`));if(ids.size!==next.length)throw Error('Duplicate Transfer rows; refresh archive');Data(j);Rows(next)}
+  catch(e){if(epoch===generation.current&&!controller.signal.aborted)ErrorText(e.message+' Refresh the first page if the archive changed.')}
+  finally{if(epoch===generation.current){flight.current=null;Busy(false)}}
+ }
+ return <section className="terminal-archive" aria-label="Receipt-backed token Transfer archive"><div className="terminal-archive-heading"><h2>Receipt-backed token Transfers</h2><button className="secondary" disabled={busy} onClick={()=>load(false)}>{busy?'Loading…':data?'Refresh Transfers':'Load Transfer coverage'}</button></div><p className="launch-data-note">Separate from provider-indexed swaps. Every transaction receipt is read for each published block in the configured range. RPC-reported data, not independent consensus proof. No wallet address is sent.</p><div aria-label="Transfer checkpoint updates"><button className="secondary" aria-pressed={watching} onClick={()=>Watching(!watching)}>{watching?'Stop Transfer updates':'Watch Transfer updates'}</button><p className="launch-data-note">Optional same-origin checkpoint polling, approximately every 10 seconds while visible and online. Sends only this token address; no wallet address, chain RPC, indexer trigger or signing. Updates are coalesced snapshot invalidations, not replayed events. Hidden/offline views pause; retry delays may increase.</p>{watching&&<p role="status">{updates?.paused?'Transfer updates paused while hidden or offline.':updates?.error||(!updates?.value?'Checking Transfer checkpoint…':'Transfer checkpoint observed. This does not prove the worker is running or the chain data is current.')}</p>}{outdated&&<p role="alert">Transfer checkpoint changed. Loaded rows are an older snapshot; refresh Transfers before paging or comparing balances. No new events were merged.</p>}</div>{error&&<p className="swap-error" role="alert">{error}</p>}{data&&<><p className="launch-data-note">{data.coverage.fromBlock===null?'No range indexed. An operator must configure an explicit start block and run the read-only scanner.':`Scanned blocks ${data.coverage.fromBlock}–${data.coverage.toBlock} · ${data.storedEvents} stored Transfer logs · ${rows.length} loaded · revision ${data.status.revision}.`} Complete wallet history: not established. Last checkpoint: {data.status?.updated_at?new Date(data.status.updated_at).toISOString():'none'}.</p><p className="launch-data-note">Transfer events do not prove balance changes for every token, native proceeds, trade direction, cost basis or PnL. Reorg checking is point-in-time. Mint/burn addresses and zero-amount events are retained as emitted.</p>{rows.length>0&&<div className="launch-table-wrap"><table><caption>Receipt-backed ERC-20-shaped Transfer observations</caption><thead><tr><th>Block / log</th><th>From</th><th>To</th><th>Raw units</th><th>Receipt</th></tr></thead><tbody>{rows.map(t=><tr key={`${t.block}:${t.logIndex}`}><td>{t.block} / {t.logIndex}</td><td title={t.from}>{t.from.slice(0,8)}…{t.from.slice(-4)}</td><td title={t.to}>{t.to.slice(0,8)}…{t.to.slice(-4)}</td><td>{t.amountRaw}</td><td><a href={'https://explorer.cronos.com/tx/'+t.transactionHash} target="_blank" rel="noreferrer">View receipt ↗</a></td></tr>)}</tbody></table></div>}<TransferIngestionStatus archive={data}/>{!outdated&&<TransferReconciliation address={address} wallet={wallet} archive={data} events={rows}/>}{data.nextCursor&&rows.length<1000&&<button className="secondary" disabled={busy||outdated} onClick={()=>load(true)}>Load older Transfers</button>}</>}</section>;
+}

@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'node:http';
+import {creatorAPIPlugin} from '../server/creator-api.js';
+async function serve(action){let handler;creatorAPIPlugin({env:{}}).configureServer({middlewares:{use:h=>handler=h}});const server=createServer((req,res)=>handler(req,res,error=>{res.statusCode=error?500:404;res.end(error?.message||'unrelated')}));await new Promise(r=>server.listen(0,'127.0.0.1',r));try{await action('http://127.0.0.1:'+server.address().port)}finally{await new Promise(r=>server.close(r))}}
+test('Vite Node response returns structured disabled-account error without Express methods',()=>serve(async base=>{const r=await fetch(base+'/api/v1/auth/session');assert.equal(r.status,503);assert.match(r.headers.get('content-type'),/application\/json/);assert.match((await r.json()).error,/disabled/)}));
+test('Vite creator method boundary returns JSON 405',()=>serve(async base=>{const r=await fetch(base+'/api/v1/auth/session',{method:'DELETE'});assert.equal(r.status,405);assert.match((await r.json()).error,/Method/)}));
+test('Vite creator adapter leaves unrelated APIs untouched',()=>serve(async base=>{const r=await fetch(base+'/api/collections');assert.equal(r.status,404);assert.equal(await r.text(),'unrelated')}));

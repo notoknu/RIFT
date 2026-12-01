@@ -1,0 +1,28 @@
+import{privateProfileExport}from'./account-export-response.js';
+import{createAccountActionScope}from'../shared/account-action-scope.js';
+import{accountOperationReceipt}from'./account-operation-receipts.js';
+import{profileReadReceipt,profileSaveReceipt,profileDeleteReceipt}from'./profile-receipts.js';
+import AccountPrivacy from './AccountPrivacy';
+import {downloadFile} from './file-export';
+import {forgetCreatorSession} from './creator-client';
+import React,{useEffect,useState,useMemo,useRef} from 'react';
+import {creatorAccountRequest} from './creator-client.js';
+import{useWallet}from'./WalletContext.jsx';
+const empty={version:0,displayName:'',bio:'',website:'',avatar:''};
+export default function AccountProfile({requireSession:baseRequireSession,run,toast:baseToast,busy,onSessionRevoked}){
+ const {address:wallet=''}=useWallet()||{};const latestWallet=useRef(wallet);latestWallet.current=wallet;const scope=useMemo(()=>createAccountActionScope({wallet,currentWallet:()=>latestWallet.current}),[wallet]);useEffect(()=>{scope.activate();return()=>scope.deactivate()},[scope]);const requireSession=()=>scope.call(()=>baseRequireSession()),request=(path,options={})=>scope.call(()=>creatorAccountRequest(wallet,path,options)),toast=(...args)=>{try{scope.capture()();baseToast(...args)}catch{}};
+ const [profile,Profile]=useState(empty),[present,Present]=useState(false),[loaded,Loaded]=useState(false),[error,ErrorText]=useState(''),[loading,Loading]=useState(true);
+ async function load(){if(loaded&&!confirm('Replace local profile edits with the current backend version? Unsaved profile edits will be replaced.'))return;Loading(true);try{await requireSession();const result=await request('/profile');Profile(profileReadReceipt(result,wallet));Present(result.profile!==null);Loaded(true);ErrorText('')}finally{Loading(false)}}
+ useEffect(()=>{let active=true;(async()=>{try{await requireSession();const result=await request('/profile');if(active){Profile(profileReadReceipt(result,wallet));Present(result.profile!==null);Loaded(true);}}catch(e){if(active)ErrorText(e.message)}finally{if(active)Loading(false)}})();return()=>{active=false}},[]);
+ const field=(key,value)=>Profile(p=>({...p,[key]:value}));
+ return <section className="creator-profile"><h3>My account profile</h3><p>Private profile stored by the configured backend after wallet-message sign-in. Not a verified public identity. Never enter a seed phrase, private key, API token or other secret. Device wallet secrets are not uploaded.</p>
+ {error&&<p role="status">Profile unavailable: {error}</p>}
+ <label>Display name<input disabled={busy||loading} maxLength={48} value={profile.displayName} onChange={e=>field('displayName',e.target.value)}/></label>
+ <label>Bio<textarea disabled={busy||loading} maxLength={500} value={profile.bio} onChange={e=>field('bio',e.target.value)}/></label>
+ <label>Website · optional HTTPS<input disabled={busy||loading} type="url" maxLength={300} value={profile.website} onChange={e=>field('website',e.target.value)}/></label>
+ <label>Avatar · optional IPFS URI<input disabled={busy||loading} maxLength={512} value={profile.avatar} placeholder="ipfs://…" onChange={e=>field('avatar',e.target.value)}/></label>
+ <div className="creator-actions"><button className="secondary" disabled={busy} onClick={()=>run(load)}>Reload profile</button>
+ <button className="secondary" disabled={busy||!loaded} onClick={()=>run(async()=>{const captured={...profile};await requireSession();const result=await request('/profile',{method:'PUT',body:captured}),version=profileSaveReceipt(result,wallet,captured.version);Profile(p=>({...p,version}));Present(true);toast('Account profile saved by backend. Keep independent backups.');})}>Save profile</button>
+ <button className="secondary" disabled={busy||!loaded||!present} onClick={()=>run(async()=>{const capturedVersion=profile.version;await requireSession();if(!confirm('Delete this account profile content? A content-free wallet/version marker remains to prevent stale overwrites. Wallet, drafts, favorites and on-chain assets are unchanged.'))return;const receipt=await request('/profile',{method:'DELETE',body:{version:capturedVersion}});Profile(profileDeleteReceipt(receipt,wallet,capturedVersion));Present(false);toast('Account profile deleted.');})}>Delete profile</button><button className="secondary" disabled={busy||!loaded} onClick={()=>run(async()=>{await requireSession();if(!confirm('Export private profile data to a file? Anyone with that file can read it. This is not a wallet backup.'))return;const report=privateProfileExport(await request('/profile/export'),{wallet});await downloadFile(JSON.stringify(report,null,2),'rift-private-profile.json');toast('Private profile exported. Store it securely.');})}>Export private profile</button>
+ <button className="secondary" disabled={busy} onClick={()=>run(async()=>{const current=scope.capture();await requireSession();current();if(!confirm('Sign out all active RIFT account sessions for this wallet? This does not disconnect wallet apps, cancel pending sign-in challenges or move funds.'))return;const receipt=await request('/auth/logout-all',{method:'POST',body:{confirm:'REVOKE ACTIVE SESSIONS'}});current();accountOperationReceipt(receipt,wallet,'revoke-active-sessions');forgetCreatorSession();Profile(empty);Loaded(false);onSessionRevoked?.();toast('Active account sessions revoked. Sign in again when needed.');})}>Sign out all account sessions</button></div><AccountPrivacy wallet={wallet} request={request} capture={scope.capture} requireSession={requireSession} run={run} toast={toast} busy={busy} onSessionRevoked={onSessionRevoked}/></section>;
+}

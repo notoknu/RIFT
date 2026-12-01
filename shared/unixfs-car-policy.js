@@ -1,0 +1,2 @@
+export const UNIXFS_CAR_LIMITS=Object.freeze({maxCarBytes:32*1024*1024,maxHeaderBytes:4096,maxCIDBytes:128,maxFileBytes:8*1024*1024,maxBlocks:8192,maxFileDepth:64,maxPathComponents:16,maxFileSegments:32768,maxOperations:100000,maxPathCharacters:2048,maxComponentCharacters:120});
+export const UNIXFS_CAR_SCOPE='Local supported-codec file/path proof only: up to32MiB CAR,8MiB reconstructed file,8192archive blocks,16path components and64file-link depth. Not whole-root closure, authenticity, licensing, gateway retrieval, pin retention or physical-device acceptance.';

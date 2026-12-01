@@ -1,0 +1,32 @@
+import {Contract,Interface,isAddress,keccak256,parseEther} from 'ethers';
+import {validateDexRelease,NATIVE_SWAP_LIMIT} from '../shared/dex-release.js';
+import {WCRO,swapInput} from './dex-workspace.js';
+import {trackedTransaction} from './transactions.js';
+const issued=new WeakSet(),consumed=new WeakSet();
+const abi=new Interface(['function getAmountsOut(uint256,address[]) view returns(uint256[])','function swapExactETHForTokens(uint256,address[],address,uint256) payable returns(uint256[])']);
+export async function loadDexRelease(){const r=await fetch('/api/v1/dex/capabilities',{cache:'no-store'});if(!r.ok)throw Error('Swap release unavailable');return r.json()}
+async function identity(provider,release){if(Number((await provider.getNetwork()).chainId)!==25)throw Error('Swap requires Cronos chain 25');const code=await provider.getCode(release.router);if(code==='0x'||keccak256(code).toLowerCase()!==release.runtimeHash)throw Error('Swap router runtime differs from reviewed release')}
+export async function prepareNativeSwap({provider,wallet,input,loadRelease=loadDexRelease,now=Date.now}){
+ const release=validateDexRelease(await loadRelease(),{now:now()});if(!isAddress(wallet)||BigInt(wallet)===0n)throw Error('Connect the recipient wallet first');if(input.from!=='CRO')throw Error('Only native CRO input is reviewed; ERC20 approval paths are not enabled');
+ const {path,bps}=swapInput(input);if(path[0]!==WCRO||!release.outputs.includes(path[1]))throw Error('Output token is not approved by this release');const value=parseEther(input.amount);if(value<=0n||value>=NATIVE_SWAP_LIMIT)throw Error('Native input must leave room for gas within the 1 CRO total ceiling');
+ await identity(provider,release);const head=await provider.getBlock('latest');if(!Number.isSafeInteger(head?.timestamp)||!Number.isSafeInteger(head?.number))throw Error('Chain head unavailable');
+ const router=new Contract(release.router,abi,provider),amounts=await router.getAmountsOut(value,path,{blockTag:head.number});if(amounts.length!==2||amounts[0]!==value||amounts[1]<=0n)throw Error('Invalid fresh quote');const minimum=amounts[1]*BigInt(10000-bps)/10000n;if(minimum<=0n)throw Error('Minimum output rounds to zero');const deadline=head.timestamp+120;
+ const request={from:wallet,to:release.router,data:abi.encodeFunctionData('swapExactETHForTokens',[minimum,path,wallet,deadline]),value,chainId:25};
+ await provider.call(request);const estimate=await provider.estimateGas(request),fees=await provider.getFeeData(),rate=fees.maxFeePerGas??fees.gasPrice;if(typeof estimate!=='bigint'||estimate<=0n||typeof rate!=='bigint'||rate<=0n)throw Error('Swap fee estimate unavailable');const gasLimit=(estimate*120n+99n)/100n,gasPrice=rate;
+ if(value+gasLimit*gasPrice>NATIVE_SWAP_LIMIT)throw Error('Value plus bounded gas exceeds 1 CRO ceiling');if(await provider.getBalance(wallet)<value+gasLimit*gasPrice)throw Error('Insufficient CRO for swap plus bounded gas');
+ const review={schema:1,releaseId:release.releaseId,wallet:wallet.toLowerCase(),input:{from:input.from,to:input.to,amount:input.amount,slippage:input.slippage},observedBlock:head.number,createdAt:now(),deadline,minimum:minimum.toString(),expectedOutput:amounts[1].toString(),maximumTotalWei:(value+gasLimit*gasPrice).toString(),transaction:{to:release.router,data:request.data,value:value.toString(),chainId:25,gasLimit:gasLimit.toString(),gasPrice:gasPrice.toString()}};Object.freeze(review.input);Object.freeze(review.transaction);Object.freeze(review);issued.add(review);return review;
+}
+export async function executeNativeSwap(review,{signer,loadRelease=loadDexRelease,confirmAction=globalThis.confirm,now=Date.now,track=trackedTransaction}={}){
+ if(!review||!issued.has(review)||consumed.has(review))throw Error('Review was not prepared in this session or was already consumed');consumed.add(review);
+ const release=validateDexRelease(await loadRelease(),{now:now()});if(!review||review.schema!==1||review.releaseId!==release.releaseId||!Number.isSafeInteger(review.createdAt)||review.createdAt>now()||now()-review.createdAt>60000)throw Error('Swap review is missing, changed or expired');
+ const wallet=(await signer.getAddress()).toLowerCase();if(wallet!==review.wallet)throw Error('Swap wallet changed');await identity(signer.provider,release);
+ const t=review.transaction;if(t.chainId!==25||t.to.toLowerCase()!==release.router)throw Error('Swap transaction target changed');const value=BigInt(t.value),gasLimit=BigInt(t.gasLimit),gasPrice=BigInt(t.gasPrice);if(value<=0n||gasLimit<=0n||gasPrice<=0n||value+gasLimit*gasPrice>NATIVE_SWAP_LIMIT)throw Error('Swap exceeds bounded 1 CRO budget');
+ const {path,bps}=swapInput(review.input);if(review.input.from!=='CRO'||parseEther(review.input.amount)!==value||!release.outputs.includes(path[1]))throw Error('Swap input changed');const decoded=abi.decodeFunctionData('swapExactETHForTokens',t.data);
+ if(decoded[0].toString()!==review.minimum||BigInt(review.minimum)<=0n||decoded[1].length!==2||decoded[1].some((a,i)=>a.toLowerCase()!==path[i])||decoded[2].toLowerCase()!==wallet||Number(decoded[3])!==review.deadline)throw Error('Swap calldata differs from review');
+ if(!confirmAction('Swap native CRO on Cronos mainnet?\nRecipient: '+wallet+'\nMaximum total (wei, value + gas): '+(value+gasLimit*gasPrice)+'\nMinimum output (token base units): '+review.minimum+'\nNo RIFT fee. This is a real transaction.'))throw Error('Swap review declined');
+ // Reload approval after human confirmation, then recheck wallet, chain and simulation.
+ const latest=validateDexRelease(await loadRelease(),{now:now()});if(latest.releaseId!==release.releaseId||now()-review.createdAt>60000||(await signer.getAddress()).toLowerCase()!==wallet)throw Error('Swap release, wallet or review changed');await identity(signer.provider,latest);const head=await signer.provider.getBlock('latest');if(!Number.isSafeInteger(head?.timestamp)||head.timestamp>=review.deadline-15)throw Error('Swap deadline too close');
+ const current=await new Contract(release.router,abi,signer.provider).getAmountsOut(value,path);if(current[1]<BigInt(review.minimum))throw Error('Fresh output is below reviewed minimum');
+ const tx={...t,value,gasLimit,gasPrice,type:0};await signer.provider.call({...tx,from:wallet});if(await signer.provider.getBalance(wallet)<value+gasLimit*gasPrice)throw Error('Balance changed');
+ return track('Swap native CRO',signer,()=>signer.sendTransaction(tx),{router:release.router,releaseId:release.releaseId,minimum:review.minimum,outputToken:path[1]});
+}

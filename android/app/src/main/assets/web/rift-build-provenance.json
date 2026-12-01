@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "algorithm": "sha256",
+  "sourceHash": "ef2c624a4af76e44d1d686b469fe91781a8593ce8286dd0e66322e4572b25e7e",
+  "files": 559,
+  "bytes": 2957455,
+  "scope": "Allowlisted application source-file snapshot only. Excludes environment files, runtime configuration, dependencies, data, media, top-level check suites, generated builds and recovery records. Not proof of loaded modules, reproducible compilation, authenticity, security review or release approval."
+}

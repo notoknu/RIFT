@@ -1,0 +1,7 @@
+import React,{useEffect,useRef} from 'react';
+import {createPortal} from 'react-dom';
+export default function PreviewDialog({title,onClose,children}){
+ const dialog=useRef(null),close=useRef(onClose);close.current=onClose;
+ useEffect(()=>{const prior=document.activeElement,overflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current?.querySelector('button')?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();close.current();return}if(e.key!=='Tab')return;const nodes=[...dialog.current.querySelectorAll('button:not(:disabled),a[href],input,select,textarea,[tabindex="0"]')].filter(el=>el.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}};document.addEventListener('keydown',key);return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',key);if(prior?.isConnected)prior.focus()}},[]);
+ return createPortal(<div className="overlay product-preview-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={dialog} className="modal collection-detail" role="dialog" aria-modal="true" aria-label={title}><button className="close" aria-label="Close preview" onClick={onClose}>×</button>{children}</section></div>,document.body);
+}

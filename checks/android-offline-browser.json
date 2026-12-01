@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "runtime": "Desktop Chromium with mobile viewport and equivalent asset interception/CSP, NOT Android WebView",
+  "scenarios": [
+    "bundled interface renders",
+    "market route stays gated",
+    "creator builder available",
+    "no external request escaped interception"
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,78 @@
+{
+  "app": "RIFT",
+  "versionCode": 30,
+  "version": "0.28.0-wallet-pairing-preview-debug",
+  "packageId": "io.rift.cronos.preview",
+  "artifacts": [
+    {
+      "file": "RIFT-v30-preview.apk",
+      "bytes": 9575964,
+      "sha256": "a883de382b8b611623cebc28d036083c79b69e80a926e5a5ae9c5b96c8cb51f8",
+      "signerSha256": "599df4a2608b52fe0e85f4edcdf5d236aeb181b97376163d67387ad83dd0e700",
+      "signatureVerified": true
+    },
+    {
+      "file": "RIFT-v30-native-tests.apk",
+      "bytes": 366335,
+      "sha256": "d68acd1939ac1b8d66f5561ae2c4ee9fec55bce48b89aecf1a6976aa22fa5fe5",
+      "signerSha256": "599df4a2608b52fe0e85f4edcdf5d236aeb181b97376163d67387ad83dd0e700",
+      "signatureVerified": true
+    }
+  ],
+  "preservedPriorPreviewSigner": true,
+  "engineeringTestsPassed": 384,
+  "androidShellTestsPassed": 3,
+  "frontendBuildPassed": true,
+  "assetHashChecksPassed": 21,
+  "jvm": {
+    "tests": 42,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Warning": 8
+  },
+  "instrumentationTestsCompiled": 19,
+  "instrumentationTestsExecuted": 0,
+  "deviceStatus": "blocked-no-authorized-device",
+  "firebaseTestsRun": false,
+  "liveWalletConnectAcceptance": false,
+  "walletCredentialBiometricAcceptance": false,
+  "safProcessDeathAcceptance": false,
+  "cloudAccountProvisioned": false,
+  "mainnetTransactions": 0,
+  "backendDeployed": false,
+  "nativeSigningApproved": false,
+  "productionApproved": false,
+  "sourceCommit": null,
+  "verificationScope": "v30 local engineering/security(real Redis)/implementation/browser/frontend/Android builds/JVM/lint/signatures/assets. Isolated local-origin intercepted browser observed real SDK QR creation, validated mobile link, cancellation without saved identity. Relay subscription not acknowledged; no wallet approval, native instrumentation, deployed-site or trading acceptance.",
+  "securityTestsPassed": 7,
+  "securityRedisExecuted": true,
+  "implementationBrowserSuitePassed": true,
+  "implementationChecksPassed": 6,
+  "publicReownProjectConfigured": true,
+  "originAllowlistStatus": "owner-reported-added; not independently verified",
+  "historicalContractEvidence": {
+    "version": 28,
+    "simulatedTestsPassed": 64,
+    "rerunThisBatch": false
+  },
+  "pairingInitiationObservation": {
+    "scope": "Local built UI under intercepted production origin; live relay initiation only, NOT deployed-site or wallet acceptance",
+    "projectId": "6192620197a83e8b29a98f8eb68ecc89",
+    "status": "pairing-initiation-observed",
+    "pairingUriObserved": true,
+    "qrImageObserved": true,
+    "cancelled": true,
+    "savedIdentity": false,
+    "walletApproved": false,
+    "transactionsSent": 0,
+    "signaturesRequested": 0,
+    "relaySubscriptionAcknowledged": false,
+    "relaySocketObserved": true,
+    "relaySocketError": false,
+    "relayRequestMethods": [],
+    "validatedMobileLinkObserved": true
+  }
+}

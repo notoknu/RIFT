@@ -1,0 +1,29 @@
+{
+  "scope": "LOCAL SIMULATED CHAIN ONLY",
+  "chainId": "31337",
+  "seller": "0x8891A18F85ca2bcF7c1383a48E3D67A8a6472541",
+  "buyer": "0x8A010E9BDcD237AdFBbEE09897Da80F3DDCAae74",
+  "privateKeysSaved": false,
+  "realFundsUsed": false,
+  "checks": [
+    "new random wallets",
+    "local balance allocation",
+    "message signature recovery",
+    "mint",
+    "approve",
+    "list",
+    "reject wrong payment",
+    "buy",
+    "ownership transfer",
+    "full-price seller credit",
+    "withdraw",
+    "buyer relist",
+    "cancel"
+  ],
+  "notCovered": [
+    "mainnet RPC acceptance",
+    "mobile wallet UI",
+    "independent security audit",
+    "all feature combinations"
+  ]
+}

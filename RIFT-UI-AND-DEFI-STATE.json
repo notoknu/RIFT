@@ -1,0 +1,460 @@
+{
+  "pass": 101,
+  "scope": "Market resolution, durable indexed archive/receipt checks and unsigned feasibility; not full canonical ledger or admitted live trading",
+  "implemented": [
+    "Scoped creator navigation and responsive grids; reset global full-height nav and hidden mobile-button collisions",
+    "Dedicated NFT generator, metadata studio and source-verification entry points",
+    "Numbered-file IPFS metadata pack tools retained; local per-token JSON preview/export added",
+    "Buy & Sell token swap view and /liquidity route",
+    "Fixed-block VVS V2 direct-pair quote adapter with integer slippage, stale-result invalidation and read cancellation",
+    "V3-style manual range planner with supported VVS fee-tier choices, explicit out-of-range labels and exportable non-executable plan",
+    "Clearly labelled Ebisu app handoff and full-range preparation pattern, with unverified V3 selection disabled",
+    "Collection card quick previews, separate full collection route and NFT item preview dialogs",
+    "Dialog Escape/focus restoration, NFT metadata retry, bounded collection-profile reads, stale-response guards for offers/activity/metadata and empty coverage state",
+    "Profile/chain/revision-bound creator configuration recovery and unsaved-navigation guard",
+    "Disabled-by-default native CRO adapter with approved runtime release requirement and tracked recovery",
+    "Read-only actual V3 pool observation and SDK tick-aligned bounded amount plans",
+    "Known V3 position NFT owner, pool, ticks and checkpointed owed reads at one block",
+    "Collect-only, partial/full removal principal estimates with export and no execution",
+    "Local project/deployment revision binding with legacy/mismatch distinctions",
+    "Source verification lookup/submission/job stale-result guards",
+    "Authenticated project revision workspace and validated private archives",
+    "Explicit public projection/digest publishing and project detail pages",
+    "Quick NFT parity with retained guided studio",
+    "Operator moderation queue and pull-only account-scoped project follows/inbox",
+    "Identity-only recovery after private revision deletion",
+    "Shared searchable catalogue-backed token picker with safe proxied logos",
+    "Automatic debounced CRO indicative quotes and display-only normalized routes",
+    "DEX Screener base-token USD reference reader and fixed-point received-value estimate",
+    "Token identity/market pages linked from navigation, Discover and portfolio",
+    "Connected native balance and indicative percentage quote inputs",
+    "Batch reference prices and loaded-portfolio priced subtotal with unpriced holdings preserved",
+    "Opt-in keyless closed hourly OHLCV chart and accessible data table",
+    "Token-selected VVS V2 factory/pair discovery and reserve-ratio preview",
+    "Vite entry initialization ordering fix verified in development browser",
+    "Universal shell search with typed token/collection/public-project groups, public-only projections and partial source status",
+    "Bounded fixed-block Cronos exact-address token identity endpoint and unverified picker acknowledgement",
+    "Exact-address token detail fallback, stale-search/privacy/mobile regressions and token directory route correction",
+    "Opt-in debounced independent VVS V2 comparison in main provider quote workflow",
+    "Exact-unit output comparison with provider integrity, precision, input binding and expiry checks",
+    "Cancellable bounded direct comparison with independent unavailable state and no financial methods",
+    "Render Blueprint with persistent SQLite disk and private shared Key Value limiter",
+    "Render environment-readiness CLI and guarded startup with data-path/symlink checks",
+    "Explicit available-versus-blocked deployment matrix and hosted restore/Git publication instructions",
+    "Wallet VVS V2 LP discovery from 2\u20138 selected asset candidates, at most 28 pair combinations",
+    "Explicit public-address disclosure consent, candidate/owner cancellation and failed-read versus zero-state separation",
+    "Read-only LP reserve-share observations and public JSON export with limited coverage and expiry",
+    "Supplied enumerable V3 manager wallet NFT-ID discovery, six candidates per page and explicit public-address disclosure consent",
+    "Owner/manager/block-hash/runtime/balance anchored pagination with per-item unavailable states and reorg rejection",
+    "Candidate-to-full-inspector continuity, cancellation/expiry, read-only export and bounded V3 getter gas",
+    "Optional USD references for directly held V2 LP reserve shares, calculated from raw units rather than display strings",
+    "Separate LP priced-leg subtotal with duplicate/identity/freshness bounds; not added to ordinary wallet holdings",
+    "Private-address-free underlying-price queries, cancellation, per-source disclosure and public reference export",
+    "Compact pay/receive quote card with in-place output, conservative settings and explicit quote-only review",
+    "Collapsed routes/identity/comparison with exact values and advanced release-gated tools retained",
+    "Mobile swap shell simplification, accessible dialogs, bounded display precision and render-time request/expiry binding"
+  ],
+  "notImplemented": [
+    "Approved trading release and actual financial transaction acceptance",
+    "ERC20 input approvals and swaps",
+    "Reviewed VVS/Ebisu factory/manager runtimes and transactional position lifecycle",
+    "Automatic wallet position discovery",
+    "Complete creator artwork/compiler artifact persistence and independent deployment verification",
+    "Hosted acceptance of authenticated persistence, off-host restore and owned index",
+    "Physical Android wallet/device acceptance and current binary packaging"
+  ],
+  "productionActivated": false,
+  "liveReadOnlyVvsQuoteObserved": true,
+  "noFundsSpent": false,
+  "wholeProductComplete": false,
+  "physicalDeviceAccepted": false,
+  "existingIndependenceAndHostedRecoveryGatesUnchanged": true,
+  "newApkOrSourceZipGenerated": false,
+  "report": "../RIFT-deliverables/98-RIFT-TASK-FIRST-SWAP-REDESIGN.md",
+  "previousPass": 95,
+  "swapSourceImplemented": true,
+  "swapExecutionEnabled": false,
+  "tests": {
+    "engineering": 1146,
+    "newProductAndV2": 29,
+    "projectDefi": 18,
+    "browserScripts": 27,
+    "securityWithRealRedis": 7,
+    "nativePolicy": 7,
+    "androidShell": 3,
+    "finalBuild": "passed",
+    "liveUnsignedObsidianRead": "passed",
+    "deviceAcceptance": "blocked: adb tool absent",
+    "projectUnit": 22,
+    "combinedProjectCreatorD1": 38,
+    "automationUnit": 10,
+    "combinedAutomationProductV2Project": 61,
+    "livePublicCatalogue": "2095 identities observed; not total network coverage",
+    "liveUnsignedRoutedQuote": "passed",
+    "walletHistoryUnit": 15,
+    "combinedWalletAutomationProductV2Project": 76,
+    "developmentWorkflowBrowser": "4 responsive widths passed",
+    "liveHistoricalChart": "119 closed hourly candles and live Vite render observed"
+  },
+  "physicalDeviceCheck": "blocked: adb tool absent",
+  "sourcePublicationAudit": {
+    "findings": [
+      "Private runtime path must not be published",
+      "Top-level license absent"
+    ],
+    "privateFilesChanged": false
+  },
+  "completeRoadmap": false,
+  "newProductModule": {
+    "nodeSourceImplemented": true,
+    "workerImplemented": false,
+    "routes": [
+      "/explore",
+      "/create/token",
+      "/community",
+      "/workspace",
+      "/projects",
+      "/projects/:id",
+      "/tokens",
+      "/tokens/25/:address"
+    ],
+    "unsignedObsidianQuotes": true,
+    "knownV2PairReads": true,
+    "publicCreatedRegistryFilter": true,
+    "tokenLaunchExecution": false,
+    "socialFeedImplemented": false,
+    "socialWrites": "Authenticated pending submissions only when enabled; no external posting; operator review required",
+    "all24PackagesComplete": false,
+    "projectWorkspace": true,
+    "projectWorkerImplemented": true,
+    "creatorUpdatesDefaultEnabled": false,
+    "inAppFollowInbox": true,
+    "tokenCatalogue": true,
+    "automaticIndicativeQuote": true,
+    "displayOnlyProviderRoutes": true,
+    "tokenUsdReference": true,
+    "historicalCandles": "Explicitly selected keyless preview only; disabled default; production acceptance open",
+    "fullWalletUsdValuation": false,
+    "automaticPositionDiscovery": false,
+    "loadedPortfolioPricedSubtotal": true,
+    "nativeInputUsdProxy": true,
+    "automaticVvsV2PoolDiscovery": true
+  },
+  "previewPort": 5176,
+  "financialActivation": false,
+  "automationAuditProgress": {
+    "A01": "partial: catalogue and bounded exact-address fungible observations; not all-network coverage",
+    "A02": "partial: unified typed token/collection/published-project shell search; partial source coverage",
+    "A03": "partial: input/output references, loaded fungible subtotal and separate direct V2 LP reserve reference values; complete portfolio/V3/NFT/P&L accounting incomplete",
+    "A04": "partial: Obsidian plus independent fixed-block VVS V2 displayed-output comparison; no best-execution, common gas/tax basis or executable competition",
+    "A05": "partial: closed hourly chart preview; production history/trades incomplete",
+    "A06-A10": "incomplete",
+    "A11": "financial release gated",
+    "A06": "partial: native balance/quote percentages/loaded subtotal; all-in MAX stays gated",
+    "A07": "partial: VVS V2 wallet candidates with scoped reserve reference values and supplied enumerable V3 candidate IDs; full all-venue/manager/staked inventory incomplete",
+    "A10": "partial: live dev and production browser evidence; Worker/hosted/device acceptance incomplete"
+  },
+  "previewHistoryMode": "Default configuration on new previews; earlier process-specific keyless preview remains separate",
+  "pass90Evidence": {
+    "engineering": 1146,
+    "combinedFeatureTests": 93,
+    "newUnitTests": 13,
+    "productionBrowserScripts": 28,
+    "newProductionAndDevelopmentWidths": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "realRedisSecurity": 7,
+    "build": "passed",
+    "liveIdentityBlock": 108555535,
+    "report": "../RIFT-deliverables/90-RIFT-UNIFIED-SEARCH-AND-TOKEN-IDENTITY.md",
+    "clockProvenance": "Session date 2026-11-22; runtime logs report 2026-11-28. Originals preserved."
+  },
+  "pass91Evidence": {
+    "engineering": 1146,
+    "combinedFeatureTests": 102,
+    "newComparisonTests": 9,
+    "projectDefi": 18,
+    "productionBrowserScripts": 29,
+    "productionAndDevelopmentWidths": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "build": "passed",
+    "liveUnsignedComparison": {
+      "amountCRO": "0.01",
+      "directBlock": 108560504,
+      "providerBlock": 108560518
+    },
+    "report": "../RIFT-deliverables/91-RIFT-INDEPENDENT-ROUTE-COMPARISON.md"
+  },
+  "pass92Evidence": {
+    "engineering": 1146,
+    "combinedDeploymentTests": 35,
+    "newDeploymentTests": 12,
+    "build": "passed",
+    "remoteDeploymentPerformed": false,
+    "allFeaturesEnabled": false,
+    "renderConnector": "unsupported",
+    "guide": "RENDER-DEPLOYMENT.md",
+    "report": "../RIFT-deliverables/92-RIFT-GIT-TO-RENDER-DEPLOYMENT.md"
+  },
+  "deploymentInstruction": {
+    "owner": "user",
+    "gitPush": "User will push at a major achievement milestone of their choosing",
+    "renderDeploy": "User will deploy at their chosen milestone",
+    "assistantScope": "Continue safe local implementation/testing; no push or hosted activation"
+  },
+  "pass93Evidence": {
+    "engineering": 1146,
+    "combinedFeatureTests": 124,
+    "newWalletCandidateTests": 10,
+    "projectDefi": 18,
+    "productionBrowserScripts": 30,
+    "productionAndDevelopmentWidths": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "liveRead": {
+      "block": 108567709,
+      "target": "public VVS router contract, not user wallet",
+      "status": "zero-lp-balance"
+    },
+    "build": "passed",
+    "report": "../RIFT-deliverables/93-RIFT-WALLET-LP-CANDIDATE-DISCOVERY.md"
+  },
+  "pass94Evidence": {
+    "engineering": 1146,
+    "combinedFeatureTests": 134,
+    "newV3DiscoveryTests": 10,
+    "projectDefi": 18,
+    "productionBrowserScripts": 31,
+    "productionAndDevelopmentWidths": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "build": "passed",
+    "livePositiveV3Acceptance": false,
+    "report": "../RIFT-deliverables/94-RIFT-V3-WALLET-CANDIDATE-DISCOVERY.md"
+  },
+  "pass95Evidence": {
+    "engineering": 1146,
+    "combinedFeatureTests": 144,
+    "newLPReferenceTests": 10,
+    "projectDefi": 18,
+    "productionBrowserScripts": 32,
+    "productionAndDevelopmentWidths": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "build": "passed",
+    "livePositiveLPValuationAcceptance": false,
+    "report": "../RIFT-deliverables/95-RIFT-LP-RESERVE-REFERENCE-VALUATION.md"
+  },
+  "productionPreviewPort": 4176,
+  "noFundsSpentInPass98": true,
+  "riftInternalSwapFundsSpent": false,
+  "externalFundedWalletTest97": {
+    "application": "WolfSwap",
+    "hash": "0x7bc2593a2d36645d73724aeb2bfaf89ce588a994b2dedd588390ea1e6ab7c8fc",
+    "inputCRO": "0.5",
+    "actualGasCRO": "0.10052328",
+    "receivedULTO": "3271.553875295115065128",
+    "report": "../RIFT-deliverables/97-WOLFSWAP-FUNDED-SWAP-RESULT.md",
+    "riftExecutionActivation": false
+  },
+  "pass98Evidence": {
+    "engineering": 1146,
+    "selectedFeatureTestsIncludingNewPresentation": 60,
+    "newPresentationTests": 5,
+    "projectDefi": 18,
+    "newWorkflowWidths": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "newWorkflowEnvironments": [
+      "development",
+      "production server"
+    ],
+    "existingBrowserRegressionScripts": 6,
+    "additionalSmokeViewports": [
+      [
+        320,
+        667
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "productionMobile390": {
+      "amountY": 304,
+      "primaryActionY": 641,
+      "primaryActionBottom": 693
+    },
+    "build": "passed with existing large-chunk warning",
+    "liveUnsignedQuote": {
+      "inputCRO": "0.01",
+      "outputSymbol": "VVS",
+      "outputDisplay": "672.752749",
+      "execution": false
+    },
+    "sourceReport": "../RIFT-deliverables/98-RIFT-TASK-FIRST-SWAP-REDESIGN.md",
+    "allFeaturesComplete": false,
+    "noPushOrDeployment": true
+  },
+  "pass99": {
+    "implemented": [
+      "terminal routes and navigation",
+      "desktop chart/context + buy/sell panels",
+      "fixed-block pinned public curve observations",
+      "integer buy/sell indication and exact minimum",
+      "30-second expiry and buy-input bound",
+      "quote-only review and external handoff",
+      "mobile preview dock",
+      "unavailable chart/feed/routed sell states"
+    ],
+    "tests": {
+      "engineering": 1146,
+      "projectDefi": 18,
+      "focused": 32,
+      "newCurve": 12,
+      "terminalDevWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "terminalProductionWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "simpleSwapRegressionWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "build": "passed; existing large chunk warning"
+    },
+    "wolfTrade": {
+      "hash": "0x71088bcd69b2f211bf1154134f5de229452671bea25f480488b18a11d2ea9aa4",
+      "status": 1,
+      "block": 108742897,
+      "inputCRO": "0.5",
+      "receivedBRO": "2977.191700332434155263",
+      "gasCRO": "0.0810302295",
+      "totalCRO": "0.5810302295",
+      "localSafetyEnforcement": true,
+      "neverRepeat": true
+    },
+    "croTrade": "blocked, no completed login or transaction",
+    "salesOrExtraApprovals": false,
+    "riftCurveExecutionEnabled": false,
+    "report": "../RIFT-deliverables/99-RIFT-TERMINAL-STUDY-AND-IMPLEMENTATION.md",
+    "allFeaturesComplete": false,
+    "noPushOrDeployment": true
+  },
+  "pass100": {
+    "implemented": [
+      "same-origin bounded launch index reader",
+      "microsecond normalization and index lag/error validation",
+      "300-sample CRO price chart and sampled OHLC",
+      "100-swap tape; index IDs not tx hashes",
+      "bounded holders excluding pair and zero",
+      "30-second visible polling and stale retention"
+    ],
+    "tests": {
+      "engineering": 1146,
+      "focused": 57,
+      "newLaunchTests": 18,
+      "developmentWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "productionWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "syntheticOutage": "passed",
+      "build": "passed; existing chunk warning"
+    },
+    "report": "../RIFT-deliverables/100-RIFT-FUNCTIONAL-TERMINAL-MASTER-PLAN.md",
+    "previewPort": 4177,
+    "executionEnabled": false,
+    "fullHistoryComplete": false,
+    "allFeaturesComplete": false,
+    "noPushOrDeployment": true,
+    "fundsOrSignaturesUsed": false
+  },
+  "pass101": {
+    "implemented": [
+      "fixed-block token/launch resolver",
+      "automatic quote and explicit chart source",
+      "schema2 SQLite indexed archive and numeric keyset backfill",
+      "independent ascending live cursor",
+      "direct-buy receipt matcher and bounded canonical anchors",
+      "execution-average candles, CSV and bounded holder bubbles",
+      "local indexed wallet flows and guarded supplied-ledger FIFO",
+      "unsigned buy/sell feasibility,1CROtotal funding bound and pinned actual spender",
+      "worker/export/additive restore commands"
+    ],
+    "indexedBROSwaps": 1899,
+    "tests": {
+      "engineering": 1146,
+      "focused": 97,
+      "newFoundations": 40,
+      "projectDefi": 18,
+      "developmentWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "productionWidths": [
+        1440,
+        768,
+        390,
+        360
+      ],
+      "localForkSell": true,
+      "restoreRows": 1899,
+      "build": "passed with existing large-chunk warning"
+    },
+    "mainnetTransactionsOrSignatures": false,
+    "localForkOnlyApprovalAndSale": true,
+    "receiptCheckedOldTrade": "0x71088bcd69b2f211bf1154134f5de229452671bea25f480488b18a11d2ea9aa4",
+    "noRepeatOldTrades": true,
+    "liveCurveExecutionEnabled": false,
+    "canonicalFullHistory": false,
+    "certifiedWalletPnL": false,
+    "allFeaturesComplete": false,
+    "noPushOrDeployment": true,
+    "report": "../RIFT-deliverables/101-RIFT-IMPLEMENTATION-AND-ACCEPTANCE.md",
+    "nextDependencies": [
+      "canonical event and Transfer ingestion",
+      "wider market adapters and lifecycle acceptance",
+      "admitted wallet-signed workflows and recovery",
+      "complete wallet accounting",
+      "hosted/runtime/load/device acceptance"
+    ]
+  }
+}

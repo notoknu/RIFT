@@ -1,0 +1,72 @@
+# Deployment template only: importing/applying this Blueprint can create BILLABLE resources.
+# No resource has been created. Review plan names, region, costs and acceptance gates first.
+# This is a Node web service, NOT a static site. Keep one instance with this SQLite disk.
+services:
+  - type: web
+    name: rift-web
+    runtime: node
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /healthz
+    disk:
+      name: rift-data
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: NODE_ENV
+        value: production
+      - key: RIFT_DEPLOYMENT_PROFILE
+        value: render
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: VITE_WALLETCONNECT_PROJECT_ID
+        sync: false
+      - key: CRONOS_RPC_URL
+        value: https://evm.cronos.org
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: rift-limits
+          property: connectionString
+      - key: CREATOR_DB_DRIVER
+        value: sqlite
+      - key: CREATOR_STORAGE_PERSISTENT
+        value: '1'
+      - key: CREATOR_DB
+        value: /var/data/rift/creator.sqlite
+      - key: INDEX_DB
+        value: /var/data/rift/wallet-index.sqlite
+      - key: MARKET_INDEX_DB
+        value: /var/data/rift/market-index.sqlite
+      - key: TERMINAL_INDEX_DB
+        value: /var/data/rift/terminal-market.sqlite
+      - key: EXCHANGE_INDEX_DB
+        value: /var/data/rift/exchange.sqlite
+      - key: COLLECTION_INDEX_DIR
+        value: /var/data/rift/collections
+      - key: RIFT_PUBLIC_SNAPSHOT_DIR
+        value: /var/data/rift/public-snapshots
+      - key: EXCHANGE_TRADING_ENABLED
+        value: '0'
+      - key: PROJECT_UPDATES_ENABLED
+        value: '0'
+      - key: TOKEN_HISTORY_MODE
+        value: disabled
+      - key: INDEXER_ENABLED
+        value: '0'
+      - key: INDEX_REGISTERED_COLLECTIONS
+        value: '0'
+      - key: PIN_SPONSORED_BYTES
+        value: '0'
+      - key: PIN_SPONSORED_FILES
+        value: '0'
+  - type: keyvalue
+    name: rift-limits
+    plan: 256mb
+    ipAllowList: []
+    maxmemoryPolicy: noeviction

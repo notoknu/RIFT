@@ -1,0 +1,5 @@
+// Public discovery only. Never forward account cookies or authorization headers.
+export async function publicJSON(url,{signal,maxBytes=1048576}={}){
+ const control=new AbortController(),abort=()=>control.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,12000);
+ try{const r=await fetch(url,{signal:control.signal,credentials:'omit',cache:'no-store'}),reader=r.body?.getReader();if(!reader)throw Error('Missing public discovery response');let bytes=0,text='';const decoder=new TextDecoder();try{while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.length;if(bytes>maxBytes)throw Error('Public discovery response exceeds bounds');text+=decoder.decode(part.value,{stream:true})}text+=decoder.decode()}finally{await reader.cancel().catch(()=>{})}const j=JSON.parse(text);if(!r.ok)throw Error('Public discovery source unavailable');return j}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+}

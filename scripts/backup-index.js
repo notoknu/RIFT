@@ -1,0 +1,3 @@
+import{resolve}from'node:path';import{pathToFileURL}from'node:url';import{runWalletSnapshotCycle}from'../server/wallet-snapshot-cycle.js';
+export async function backupIndex(env=process.env){return runWalletSnapshotCycle({source:env.INDEX_DB||'data/wallet-index.sqlite',directory:env.BACKUP_DIR||'backups',retain:Number(env.BACKUP_RETENTION_COUNT||7),maxBytes:Number(env.BACKUP_MAX_BYTES||268435456),maxDirectoryBytes:Number(env.BACKUP_MAX_DIRECTORY_BYTES||1073741824)})}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)console.log(JSON.stringify(await backupIndex(),null,2));

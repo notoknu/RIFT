@@ -1,0 +1,3 @@
+// SDK publishes extensionless ESM; bundle for Node tests while exercising the browser implementation.
+import {build} from 'esbuild';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
+const dir=await mkdtemp(join(tmpdir(),'rift-defi-tests-'));try{const file=join(dir,'tests.cjs');await build({stdin:{contents:"import './checks/project-defi.test.mjs';import './checks/pool-anchor-parity.test.mjs';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',outfile:file,logLevel:'warning'});process.exitCode=spawnSync(process.execPath,['--test',file],{stdio:'inherit'}).status??1}finally{await rm(dir,{recursive:true,force:true})}

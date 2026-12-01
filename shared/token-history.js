@@ -1,0 +1,8 @@
+const ADDRESS=/^0x[a-fA-F0-9]{40}$/;
+export function normalizeTokenHistory(j,{address,pool,now=Date.now()}={}){
+ if(!ADDRESS.test(address||'')||!ADDRESS.test(pool||''))throw Error('Invalid history identity');address=address.toLowerCase();pool=pool.toLowerCase();
+ if(![j?.meta?.base?.address?.toLowerCase(),j?.meta?.quote?.address?.toLowerCase()].includes(address))throw Error('History token identity mismatch');
+ const rows=j?.data?.attributes?.ohlcv_list;if(!Array.isArray(rows)||rows.length>120)throw Error('Invalid candle list');const seen=new Set(),candles=[];
+ for(const row of rows){if(!Array.isArray(row)||row.length!==6)throw Error('Invalid candle');const [time,open,high,low,close,volume]=row;if(!Number.isSafeInteger(time)||time<=0||time%3600!==0||time>Math.floor(now/1000)||seen.has(time)||[open,high,low,close,volume].some(v=>typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e50)||low<=0||high<Math.max(open,close)||low>Math.min(open,close)||volume<0)throw Error('Invalid candle values');seen.add(time);if(time+3600<=Math.floor(now/1000))candles.push({time,open,high,low,close,volume})}
+ candles.sort((a,b)=>a.time-b.time);return {schema:1,chainId:25,address,pool,currency:'USD',intervalSeconds:3600,candles,observedAt:new Date(now).toISOString(),expiresAt:new Date(now+60000).toISOString(),source:'GeckoTerminal / CoinGecko · keyless preview',attributionUrl:'https://www.geckoterminal.com/',coverage:'Up to 120 returned hourly candles from one pool; only closed intervals shown. No-trade intervals remain gaps. Not full token/network history, an oracle or an executable quote.'};
+}

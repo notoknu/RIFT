@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-11-28T03:12:10.784Z",
+  "scope": "Android device availability and optional isolated instrumentation; not wallet/mainnet or full lifecycle acceptance",
+  "status": "blocked",
+  "checks": [],
+  "instrumentationRequested": false,
+  "reason": "Android adb tool not found"
+}
